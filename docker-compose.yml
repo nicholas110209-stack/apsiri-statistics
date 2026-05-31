@@ -1,0 +1,39 @@
+# jamovi 数据统计分析 - 自托管，与 nginx 网关配合
+# 用法: cd /home/ubuntu/jamovi-deploy && sudo docker compose up -d
+# 源码: /home/ubuntu/jamovi-src
+
+services:
+  jamovi:
+    build:
+      context: /home/ubuntu/jamovi-src
+      dockerfile: docker/jamovi-Dockerfile
+    image: jamovi/jamovi:2.7.16
+    container_name: jamovi
+    platform: linux/amd64
+    restart: unless-stopped
+    # 映射到主机，方便当前系统 nginx 直接反向代理
+    ports:
+      - "41337:41337"
+      - "41338:41338"
+      - "41339:41339"
+    # 注意：ENTRYPOINT 为 sh -c，command 需为单字符串才能正确传递参数
+    command: ["/usr/bin/python3 -u -m jamovi.server 41337 --if=*"]
+    stdin_open: true
+    stop_grace_period: 0.1s
+    environment:
+      JAMOVI_ALLOW_ARBITRARY_CODE: 'false'
+      JAMOVI_LANG: 'zh-cn'
+      JAMOVI_MODULE_ADMIN_PASSWORD: 'nic'
+      # 默认端口分离（已验证可启动），nginx 代理并改写 config
+      JAMOVI_HOST_A: '127.0.0.1:41337'
+      JAMOVI_HOST_B: '127.0.0.1:41338'
+      JAMOVI_HOST_C: '127.0.0.1:41339'
+      JAMOVI_ACCESS_KEY: ''
+    volumes:
+      - /home/ubuntu/jamovi-data:/root/Documents
+    networks:
+      - drawio-network
+
+networks:
+  drawio-network:
+    external: true

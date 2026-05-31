@@ -1,0 +1,13 @@
+{
+  "name": "apsiri-statistics",
+  "description": "Deployment wrapper for browser-based statistical analysis using jamovi-style SPSS workflows.",
+  "homepage": "https://www.apsiri.cn/SPSS/",
+  "topics": [
+    "statistics",
+    "spss",
+    "jamovi",
+    "docker",
+    "research",
+    "apsiri"
+  ]
+}
